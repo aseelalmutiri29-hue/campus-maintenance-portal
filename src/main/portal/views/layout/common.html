@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle + ' | FixPoint'}">FixPoint</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/campus.css}">
+</head>
+<body>
+<header th:fragment="header(section)" class="topbar">
+    <div class="shell topbar-content">
+        <a class="brand" th:href="@{/}"><span class="brand-badge">FP</span>FixPoint</a>
+        <span class="section-name" th:text="${section}"></span>
+    </div>
+</header>
+<footer th:fragment="footer" class="page-footer shell"></footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout/common :: head('Request error')}"></head>
+<body>
+<header th:replace="~{layout/common :: header('Request error')}"></header>
+<main class="shell page-main">
+    <section class="panel form-panel">
+        <h1 th:text="${status == 403 ? 'Access denied' : (status == 404 ? 'Page not found' : 'Unable to complete the request')}">Request error</h1>
+        <p class="intro-copy">The requested operation could not be completed.</p>
+        <a class="btn-alt" th:href="@{/}">Return to portal</a>
+    </section>
+</main>
+<footer th:replace="~{layout/common :: footer}"></footer>
+</body>
+</html>

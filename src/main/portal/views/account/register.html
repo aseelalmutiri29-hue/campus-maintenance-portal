@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout/common :: head('Registration')}"></head>
+<body>
+<header th:replace="~{layout/common :: header('Student registration')}"></header>
+<main class="auth-main">
+    <div class="auth-note">Create your student account to submit campus maintenance requests.</div>
+    <section class="auth-card">
+        <div class="auth-eyebrow">New account</div>
+        <h1>Create account</h1>
+        <p class="intro-copy">Fill in your name, email address, and password.</p>
+        <div class="auth-form">
+            <form th:action="@{/register}" th:object="${form}" method="post">
+                <p class="error-text" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                <div class="field"><label for="fullName">Full name</label><input th:field="*{fullName}" maxlength="100" required><p class="error-text" th:errors="*{fullName}"></p></div>
+                <div class="field"><label for="email">Email address</label><input th:field="*{email}" type="email" maxlength="150" required><p class="error-text" th:errors="*{email}"></p></div>
+                <div class="field"><label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" minlength="8" maxlength="64" required autocomplete="new-password"><p class="error-text" th:errors="*{password}"></p></div>
+                <div class="actions">
+                    <button class="btn-main" type="submit">Create account</button>
+                    <a class="btn-alt" th:href="@{/login}">Back to sign in</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{layout/common :: footer}"></footer>
+</body>
+</html>
