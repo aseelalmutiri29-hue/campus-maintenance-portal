@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout/common :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{layout/common :: header('Maintenance support portal')}"></header>
+<main class="auth-main">
+    <div class="auth-note">Use your university account to report maintenance problems and follow updates.</div>
+    <section class="auth-card">
+        <div class="auth-eyebrow">Campus facilities</div>
+        <h1>Sign in</h1>
+        <p class="intro-copy">Students can submit requests. Administrators can review and update them.</p>
+        <div class="auth-form">
+            <p th:if="${param.registered}" class="message">Account created. You can sign in now.</p>
+            <p th:if="${param.logout}" class="message">You have signed out.</p>
+            <p th:if="${param.error}" class="message error">Incorrect email or password.</p>
+            <form th:action="@{/login}" method="post">
+                <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" required autocomplete="username"></div>
+                <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+                <div class="actions">
+                    <button class="btn-main" type="submit">Sign in</button>
+                    <a class="btn-alt" th:href="@{/register}">Create account</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{layout/common :: footer}"></footer>
+</body>
+</html>
