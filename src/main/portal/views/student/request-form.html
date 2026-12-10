@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout/common :: head('Maintenance request')}"></head>
+<body>
+<header th:replace="~{layout/common :: header('Request form')}"></header>
+<main class="shell page-main">
+    <div class="page-title">
+        <div>
+            <h1 th:text="${editing ? 'Edit maintenance request' : 'New maintenance request'}"></h1>
+            <p>Provide the location and a short description of the problem.</p>
+        </div>
+        <a class="btn-alt" th:href="@{/student/requests}">My requests</a>
+    </div>
+
+    <section class="panel form-panel">
+        <div class="muted-box">Required fields must be completed before the request can be submitted.</div>
+        <form th:action="${editing} ? @{/student/requests/{id}/edit(id=${requestId})} : @{/student/requests/new}" th:object="${form}" method="post" style="margin-top:16px;">
+            <div class="form-grid">
+                <div class="field full"><label for="title">Request title</label><input th:field="*{title}" maxlength="120" required><p class="error-text" th:errors="*{title}"></p></div>
+                <div class="field"><label for="categoryId">Category</label><select th:field="*{categoryId}" required><option value="">Select category</option><option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option></select><p class="error-text" th:errors="*{categoryId}"></p></div>
+                <div class="field"><label for="location">Location</label><input th:field="*{location}" placeholder="Building and room number" maxlength="150" required><p class="error-text" th:errors="*{location}"></p></div>
+                <div class="field full"><label for="description">Description</label><textarea th:field="*{description}" maxlength="1000" required></textarea><p class="error-text" th:errors="*{description}"></p></div>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn-main" th:text="${editing ? 'Save changes' : 'Submit request'}"></button>
+                <a class="btn-alt" th:href="@{/student/requests}">Back</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{layout/common :: footer}"></footer>
+</body>
+</html>
