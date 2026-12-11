@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout/common :: head('My requests')}"></head>
+<body>
+<header th:replace="~{layout/common :: header('Student workspace')}"></header>
+<main class="shell page-main">
+    <section class="intro-strip">
+        <h1>My maintenance requests</h1>
+        <p class="intro-copy">Track submitted problems, read maintenance notes, and update pending requests.</p>
+    </section>
+
+    <section class="quick-stats">
+        <div class="stat-card"><div class="stat-label">Total requests</div><div class="stat-value" th:text="${requests.size()}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" th:text="${#lists.size(requests.?[status.name() == 'PENDING'])}">0</div></div>
+        <div class="stat-card"><div class="stat-label">In progress</div><div class="stat-value" th:text="${#lists.size(requests.?[status.name() == 'IN_PROGRESS'])}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Completed / Cancelled</div><div class="stat-value" th:text="${#lists.size(requests.?[status.name() == 'COMPLETED']) + #lists.size(requests.?[status.name() == 'CANCELLED'])}">0</div></div>
+    </section>
+
+    <div class="page-title">
+        <div><p class="small-note">Student actions</p></div>
+        <div class="actions">
+            <a class="btn-main" th:href="@{/student/requests/new}">+ New request</a>
+            <form th:action="@{/logout}" method="post"><button class="btn-alt" type="submit">Sign out</button></form>
+        </div>
+    </div>
+
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="message error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="panel" th:if="${#lists.isEmpty(requests)}">
+        <h2>No requests yet</h2>
+        <p class="intro-copy">Use the new request button to report a maintenance problem.</p>
+    </section>
+
+    <section class="panel" th:if="${not #lists.isEmpty(requests)}">
+        <div class="table-wrap">
+            <table class="request-table">
+                <thead>
+                <tr><th>ID</th><th>Title</th><th>Category</th><th>Location</th><th>Status</th><th>Submitted</th><th>Details</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${requests}">
+                    <td th:text="${r.id}"></td>
+                    <td><strong th:text="${r.title}"></strong></td>
+                    <td th:text="${r.category.name}"></td>
+                    <td th:text="${r.location}"></td>
+                    <td><span th:class="${'status ' + r.status.name()}" th:text="${r.status.label}"></span></td>
+                    <td th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy HH:mm') + ' UTC'}"></td>
+                    <td style="min-width:240px">
+                        <details class="summary-block">
+                            <summary>Open</summary>
+                            <p class="detail-copy" th:text="${r.description}"></p>
+                            <strong>Maintenance note</strong>
+                            <p class="detail-copy" th:text="${r.adminNote == null or r.adminNote.isBlank() ? 'No note yet.' : r.adminNote}"></p>
+                        </details>
+                    </td>
+                    <td>
+                        <div class="actions" th:if="${r.status.name() == 'PENDING'}">
+                            <a class="btn-alt" th:href="@{/student/requests/{id}/edit(id=${r.id})}">Edit</a>
+                            <form th:action="@{/student/requests/{id}/cancel(id=${r.id})}" method="post" onsubmit="return confirm('Cancel this request?');">
+                                <button class="btn-danger-local" type="submit">Cancel</button>
+                            </form>
+                        </div>
+                        <span class="small-note" th:if="${r.status.name() != 'PENDING'}">No action</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{layout/common :: footer}"></footer>
+</body>
+</html>
