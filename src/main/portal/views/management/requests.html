@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout/common :: head('Maintenance desk')}"></head>
+<body>
+<header th:replace="~{layout/common :: header('Administrator workspace')}"></header>
+<main class="shell page-main">
+    <section class="intro-strip">
+        <h1>Maintenance desk</h1>
+        <p class="intro-copy">Review incoming maintenance requests, search them, and move them through the repair stages.</p>
+    </section>
+
+    <section class="quick-stats">
+        <div class="stat-card"><div class="stat-label">All visible requests</div><div class="stat-value" th:text="${requests.size()}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" th:text="${#lists.size(requests.?[status.name() == 'PENDING'])}">0</div></div>
+        <div class="stat-card"><div class="stat-label">In progress</div><div class="stat-value" th:text="${#lists.size(requests.?[status.name() == 'IN_PROGRESS'])}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" th:text="${#lists.size(requests.?[status.name() == 'COMPLETED'])}">0</div></div>
+    </section>
+
+    <div class="page-title">
+        <div><p class="small-note">Administrator actions</p></div>
+        <form th:action="@{/logout}" method="post"><button class="btn-alt" type="submit">Sign out</button></form>
+    </div>
+
+    <section class="panel">
+        <form th:action="@{/admin/requests}" method="get" class="filters">
+            <div><label for="q">Search</label><input id="q" name="q" th:value="${q}" placeholder="Title, location, student or category"></div>
+            <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option><option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${s == selectedStatus}"></option></select></div>
+            <div class="actions"><button class="btn-main" type="submit">Search</button><a class="btn-alt" th:href="@{/admin/requests}">Clear</a></div>
+        </form>
+    </section>
+
+    <p th:if="${message}" class="message" th:text="${message}"></p>
+    <p th:if="${error}" class="message error" th:text="${error}"></p>
+
+    <section class="panel">
+        <p class="small-note" th:text="${requests.size() + ' request(s) found'}"></p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Request</th><th>Student</th><th>Category</th><th>Status</th><th>Review and update</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(requests)}"><td colspan="6">No matching requests.</td></tr>
+                <tr th:each="r : ${requests}">
+                    <td th:text="${r.id}"></td>
+                    <td><strong th:text="${r.title}"></strong><br><span class="small-note" th:text="${r.location + ' · ' + #temporals.format(r.createdAt, 'dd MMM yyyy')} "></span></td>
+                    <td th:text="${r.user.fullName}"></td>
+                    <td th:text="${r.category.name}"></td>
+                    <td><span th:class="${'status ' + r.status.name()}" th:text="${r.status.label}"></span></td>
+                    <td style="min-width:320px">
+                        <details class="summary-block">
+                            <summary>Open review</summary>
+                            <p class="detail-copy" th:text="${r.description}"></p>
+                            <form th:if="${r.status.name() == 'PENDING' or r.status.name() == 'IN_PROGRESS'}" th:action="@{/admin/requests/{id}/update(id=${r.id})}" method="post">
+                                <div class="field"><label th:for="${'next-' + r.id}">Next status</label>
+                                    <select th:id="${'next-' + r.id}" name="status" required>
+                                        <option th:value="${r.status.name()}" th:text="${r.status.label}"></option>
+                                        <option th:if="${r.status.name() == 'PENDING'}" value="IN_PROGRESS">In Progress</option>
+                                        <option th:if="${r.status.name() == 'IN_PROGRESS'}" value="COMPLETED">Completed</option>
+                                    </select>
+                                </div>
+                                <div class="field"><label th:for="${'note-' + r.id}">Maintenance note</label><textarea th:id="${'note-' + r.id}" name="note" maxlength="1000" th:text="${r.adminNote}"></textarea></div>
+                                <button class="btn-main" type="submit">Save update</button>
+                            </form>
+                            <div th:if="${r.status.name() == 'COMPLETED' or r.status.name() == 'CANCELLED'}">
+                                <strong>Maintenance note</strong>
+                                <p class="detail-copy" th:text="${r.adminNote == null ? 'No note.' : r.adminNote}"></p>
+                            </div>
+                        </details>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{layout/common :: footer}"></footer>
+</body>
+</html>
